@@ -23,7 +23,7 @@ jobs:
           awk -v v="$ver" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
           [ -s notes.md ] || echo "See CHANGELOG.md" > notes.md
           printf '\n---\nSparkForge is an initiative by **[CloudAndDataUniverse](https://www.cloudanddatauniverse.com)**. Get started: [installation guide](https://github.com/%s/blob/%s/docs/installation.md)\n' "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" >> notes.md
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           files: ${{ env.ZIP }}
           body_path: notes.md
