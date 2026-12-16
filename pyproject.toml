@@ -1,0 +1,32 @@
+[project]
+name = "sparkforge"
+version = "1.0.0"
+description = "A local notebook platform for Apache Spark: real PySpark, Delta Lake, a catalog explorer, Git with GitHub and Azure DevOps, and a private local AI assistant."
+readme = "README.md"
+license = "Apache-2.0"
+authors = [{ name = "Yusuf Didighar" }, { name = "CloudAndDataUniverse" }]
+maintainers = [{ name = "Yusuf Didighar" }]
+requires-python = ">=3.11"
+dependencies = ["Flask==3.1.2", "pyspark==4.3.0", "delta-spark==4.5.0"]
+
+[project.urls]
+Homepage = "https://github.com/ycduuser/sparkforge"
+Issues = "https://github.com/ycduuser/sparkforge/issues"
+"CloudAndDataUniverse" = "https://www.cloudanddatauniverse.com"
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["notebooks", "static/vendor"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "I"]
+ignore = ["E501"]  # long user-facing strings (prompts, help text) are kept on one line on purpose
+
+[tool.ruff.lint.isort]
+known-first-party = ["app", "kernel"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: starts a real local Spark cluster (needs Java 17/21)"]
+addopts = "-ra"

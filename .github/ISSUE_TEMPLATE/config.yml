@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/ycduuser/sparkforge/discussions
+    about: Ask how to do something, share notebooks and ideas with the CloudAndDataUniverse community.
+  - name: About CloudAndDataUniverse
+    url: https://www.cloudanddatauniverse.com
+    about: Learn more about the initiative behind SparkForge.
+  - name: Security vulnerability
+    url: https://github.com/ycduuser/sparkforge/security/advisories/new
+    about: Report security issues privately.

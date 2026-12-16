@@ -1,0 +1,28 @@
+city,track,month,enrollments,fee_inr
+Pune,Data Engineering,Jan,120,18000
+Mumbai,Analytics,Jan,90,15000
+Pune,Analytics,Jan,150,15000
+Bengaluru,Data Engineering,Jan,200,18000
+Mumbai,Data Engineering,Jan,110,18000
+Pune,Machine Learning,Jan,80,22000
+Bengaluru,Analytics,Jan,175,15000
+Mumbai,Machine Learning,Jan,95,22000
+Hyderabad,Data Engineering,Jan,140,18000
+Hyderabad,Analytics,Jan,85,15000
+Pune,Data Engineering,Feb,135,18000
+Mumbai,Analytics,Feb,102,15000
+Pune,Analytics,Feb,141,15000
+Bengaluru,Data Engineering,Feb,226,18000
+Mumbai,Data Engineering,Feb,118,18000
+Pune,Machine Learning,Feb,92,22000
+Bengaluru,Analytics,Feb,181,15000
+Mumbai,Machine Learning,Feb,104,22000
+Hyderabad,Data Engineering,Feb,152,18000
+Hyderabad,Machine Learning,Feb,77,22000
+Pune,Data Engineering,Mar,149,18000
+Mumbai,Analytics,Mar,97,15000
+Bengaluru,Machine Learning,Mar,133,22000
+Bengaluru,Data Engineering,Mar,241,18000
+Hyderabad,Analytics,Mar,99,15000
+Chennai,Data Engineering,Mar,88,18000
+Chennai,Analytics,Mar,64,15000

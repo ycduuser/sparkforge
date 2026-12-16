@@ -1,0 +1,54 @@
+name: Bug report
+description: Something does not work as expected
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting! Please fill in as much as you can; it makes bugs much faster to fix.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open notebook …
+        2. Run cell …
+        3. See error …
+  - type: input
+    id: version
+    attributes:
+      label: SparkForge version
+      description: Shown in the top bar (e.g. SPARKFORGE 1.0.0)
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: [Windows 11, Windows 10, macOS, Linux, Other]
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Python and Java versions
+      placeholder: Python 3.14.0, Temurin JDK 21.0.5
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error message and driver log
+      description: The error shown in the notebook, and the last lines of logs/kernel.log (Compute → Driver log).
+      render: text
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true

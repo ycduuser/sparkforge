@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SparkForge Notebook</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23ff5a1f'/><path d='M18 4 8 18h7l-2 10 11-15h-7z' fill='white'/></svg>">
+<link rel="stylesheet" href="/static/vendor/codemirror/codemirror.css">
+<link rel="stylesheet" href="/static/vendor/codemirror/addon/show-hint.css">
+<link rel="stylesheet" href="/static/notebook.css">
+<script>(function(){var t='dark';try{t=localStorage.getItem('sf-theme2')||'dark'}catch(e){}if(t==='system')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';document.documentElement.dataset.theme=t})()</script>
+</head>
+<body>
+<div id="app">
+  <nav id="rail">
+    <div class="logo" title="SparkForge {{ version }} · an initiative by {{ org }}"><svg viewBox="0 0 24 24"><path d="M14 2 5 14h6l-1.5 8L19 9.5h-6.2z" fill="#ff8a3d"/></svg></div>
+    <button class="rail-btn active" data-panel="workspace" title="Workspace"><svg viewBox="0 0 24 24"><path d="M4 4h7l2 2h7v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/></svg><span>Workspace</span></button>
+    <button class="rail-btn" data-panel="catalog" title="Catalog &amp; data"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg><span>Catalog</span></button>
+    <button class="rail-btn" data-panel="cluster" title="Compute"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="6" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/><path d="M8 7h.01M8 17h.01"/></svg><span>Compute</span></button>
+    <button class="rail-btn" data-panel="ai" title="AI assistant (local model)"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.6L18.5 9.4l-4.7 1.8L12 16l-1.8-4.8L5.5 9.4l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>AI</span></button>
+    <button class="rail-btn" id="gitBtn" title="Git: commit, push, pull, branches and merges (GitHub, Azure DevOps or offline practice)"><svg viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="8" r="2"/><path d="M6 7v10M18 10c0 4-6 3-11 7.5"/></svg><span>Git</span></button>
+    <div class="rail-spacer"></div>
+    <button class="rail-btn" id="themeBtn" title="Theme"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg><span>Theme</span></button>
+    <button class="rail-btn" id="helpBtn" title="Keyboard shortcuts"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7M12 17h.01"/></svg><span>Help</span></button>
+  </nav>
+
+  <aside id="sidebar">
+    <section class="panel" data-panel="workspace">
+      <div class="panel-head"><div><div class="eyebrow">Workspace</div><h3>Notebooks</h3></div>
+        <div class="row-actions">
+          <button class="btn sm" id="newNbBtn" title="New notebook">＋ New</button>
+          <label class="btn sm ghost" title="Import a .ipynb notebook or a .py script with # %% cells">Import<input type="file" id="importInput" accept=".ipynb,.py" hidden></label>
+        </div>
+      </div>
+      <input class="search" id="nbSearch" placeholder="Search notebooks">
+      <ul id="nbList" class="tree"></ul>
+      <p class="muted small">Notebooks are saved as <code>.ipynb</code> in the <code>notebooks</code> folder.</p>
+      <div class="sub-head">Repos <span class="muted">Git</span>
+        <span class="repo-head-actions">
+          <button class="btn sm ghost" id="repoCloneBtn" title="Clone a repository from GitHub, Azure DevOps or a URL">⤓ Clone</button>
+          <button class="btn sm ghost" id="repoNewBtn" title="Create a new repository">＋ New</button>
+          <button class="btn sm ghost icon" id="gitAccountsBtn" title="Git accounts: name, email, GitHub and Azure DevOps tokens">⚙</button>
+        </span></div>
+      <div id="repoList" class="tree repo-tree"></div>
+    </section>
+
+    <section class="panel" data-panel="catalog" hidden>
+      <div class="panel-head"><div><div class="eyebrow">Catalog</div><h3>Data</h3></div>
+        <div class="row-actions">
+          <button class="btn sm ghost icon" id="catCollapse" title="Collapse all">⊟</button>
+          <button class="btn sm ghost icon" id="catRefresh" title="Refresh">↻</button>
+        </div></div>
+      <input class="search" id="catSearch" placeholder="Filter tables, views and files">
+      <div id="catDelta" class="cat-delta"></div>
+      <div class="sub-head">Tables &amp; views <span class="count" id="catCount"></span></div>
+      <div id="catTables" class="tree cat-tree"></div>
+      <div class="sub-head">Files <code>data/</code> <span class="count" id="fileCount"></span>
+        <label class="btn sm ghost" title="Upload files into data/">⤒ Upload<input type="file" id="uploadInput" hidden multiple></label>
+      </div>
+      <div id="catFiles" class="tree cat-tree"></div>
+      <p class="muted small">Click a table or file to open it in the explorer. Double-click to query it in the notebook.</p>
+    </section>
+
+    <section class="panel" data-panel="ai" hidden>
+      <div class="panel-head"><div><div class="eyebrow">Local AI</div><h3>Assistant</h3></div>
+        <button class="btn sm ghost icon" id="aiSettingsBtn" title="Model settings">⚙</button></div>
+      <div id="aiStatus" class="ai-status"></div>
+      <div id="aiSettings" class="ai-settings" hidden>
+        <form id="aiForm" class="cfg">
+          <label>Model server
+            <select name="provider"><option value="ollama">Ollama (recommended)</option><option value="openai">OpenAI-compatible (LM Studio, llama.cpp, vLLM…)</option></select></label>
+          <label>Server URL <input name="base_url" spellcheck="false"></label>
+          <label>Model <input name="model" list="aiModelList" spellcheck="false"><datalist id="aiModelList"></datalist></label>
+          <label>Creativity (temperature) <input name="temperature" type="number" min="0" max="1.5" step="0.1"></label>
+          <label>Context window (tokens) <input name="num_ctx" type="number" min="2048" max="131072" step="1024"></label>
+          <label class="ai-key">API key <span class="muted">(only if your server needs one)</span> <input name="api_key" type="password" autocomplete="off"></label>
+          <div class="row-actions"><button class="btn sm" type="submit">Save &amp; test</button></div>
+        </form>
+        <div class="sub-head">Suggested models</div>
+        <div id="aiSuggested" class="ai-suggested"></div>
+      </div>
+      <div class="sub-head">Chat <button class="btn sm ghost" id="aiClear" title="Clear chat">Clear</button></div>
+      <div id="aiChat" class="ai-chat"></div>
+      <form id="aiAsk" class="ai-ask">
+        <textarea name="q" rows="3" placeholder="Ask about Spark or this notebook… (Enter to send, Shift+Enter for a new line)"></textarea>
+        <div class="row-actions"><label class="muted small"><input type="checkbox" name="withCell" checked> include selected cell</label><button class="btn sm primary" type="submit">Send</button></div>
+      </form>
+    </section>
+
+    <section class="panel" data-panel="cluster" hidden>
+      <div class="panel-head"><div><div class="eyebrow">Compute</div><h3>Local cluster</h3></div></div>
+      <div id="clusterCard" class="card"></div>
+      <div class="sub-head">Configuration <span class="muted">(applies on restart)</span></div>
+      <form id="cfgForm" class="cfg">
+        <label>Master
+          <select name="master">
+            <option value="local[*]">local[*] — all CPU cores</option>
+            <option value="local[4]">local[4]</option>
+            <option value="local[2]">local[2]</option>
+            <option value="local[1]">local[1]</option>
+          </select></label>
+        <label>Driver memory <input name="driver_memory" placeholder="2g"></label>
+        <label>Delta Lake <span class="muted">(DELETE / UPDATE / MERGE, time travel; downloads once from Maven)</span>
+          <select name="delta_lake"><option value="on">On (default table format = Delta)</option><option value="off">Off</option></select></label>
+        <label>Catalog <span class="muted">(where table definitions are kept)</span>
+          <select name="catalog"><option value="persistent">Persistent (tables &amp; views survive restarts)</option><option value="session">Session only</option></select></label>
+        <label>Windows file fix <span class="muted">(lets tables &amp; writes work without winutils.exe)</span>
+          <select name="windows_fs_fix"><option value="auto">Auto (on when winutils.exe is missing)</option><option value="on">On</option><option value="off">Off</option></select></label>
+        <label>Log level
+          <select name="log_level"><option>WARN</option><option>ERROR</option><option>INFO</option></select></label>
+        <label>Spark config <span class="muted">(one <code>key value</code> per line)</span>
+          <textarea name="conf" rows="9" spellcheck="false"></textarea></label>
+        <div class="row-actions">
+          <button class="btn sm" type="submit">Save</button>
+          <button class="btn sm ghost" type="button" id="cfgReset">Reset to defaults</button>
+        </div>
+        <div id="cfgMsg" class="muted small"></div>
+      </form>
+      <div class="sub-head">Environment</div>
+      <div id="envCard" class="card small"></div>
+      <div class="sub-head">Driver log <button class="btn sm ghost" id="logRefresh">↻</button></div>
+      <pre id="logView" class="logview"></pre>
+    </section>
+  </aside>
+
+  <main id="main">
+    <div id="tabbar">
+      <div id="tabs" role="tablist"></div>
+      <button class="tab-new" id="newTabBtn" title="New notebook">＋</button>
+      <div class="tab-spacer"></div>
+      <div class="dropdown" id="tabMenu"><button class="btn ghost sm" title="Tab actions">Tabs ▾</button>
+        <div class="menu right">
+          <button data-tab-act="close">Close tab <kbd>Alt+W</kbd></button>
+          <button data-tab-act="others">Close other tabs</button>
+          <button data-tab-act="right">Close tabs to the right</button>
+          <button data-tab-act="all">Close all tabs</button>
+          <hr>
+          <button data-tab-act="reopen">Reopen closed tab <kbd>Alt+Shift+T</kbd></button>
+        </div>
+      </div>
+    </div>
+    <section id="emptyState" hidden></section>
+    <header id="topbar">
+      <div class="title-wrap">
+        <div class="eyebrow">SparkForge {{ version }} / Notebook</div>
+        <div class="title-row">
+          <input id="nbTitle" spellcheck="false" title="Rename notebook">
+          <span id="nbLang" class="pill green">PYTHON</span>
+          <span id="saveState"></span>
+          <button id="gitPill" class="git-pill" hidden title="Open the Git view for this repo"></button>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="dropdown" id="clusterDrop">
+          <button class="cluster-pill" id="clusterPill"><span class="dot"></span><span id="clusterLabel">Local cluster</span><span class="caret">▾</span></button>
+          <div class="menu">
+            <button data-act="start">▶ Start cluster</button>
+            <button data-act="restart">↻ Restart cluster</button>
+            <button data-act="stop">■ Stop cluster</button>
+            <hr>
+            <button data-act="details">Cluster details…</button>
+          </div>
+        </div>
+        <a class="btn ghost" id="sparkUiBtn" target="_blank" rel="noreferrer" title="Open Spark UI">Spark UI ↗</a>
+        <div class="split">
+          <button class="btn primary" id="runAllBtn">▶ Run all</button>
+          <div class="dropdown"><button class="btn primary caret-btn">▾</button>
+            <div class="menu right">
+              <button data-act="run-above">Run all above</button>
+              <button data-act="run-below">Run selected and below</button>
+              <hr>
+              <button data-act="clear-outputs">Clear all outputs</button>
+              <button data-act="clear-state">Clear state (reset variables)</button>
+              <button data-act="clear-state-run">Clear state &amp; run all</button>
+            </div>
+          </div>
+        </div>
+        <button class="btn danger-ghost" id="interruptBtn" title="Cancel running commands" disabled>■ Interrupt</button>
+        <div class="dropdown"><button class="btn ghost icon" title="More">⋯</button>
+          <div class="menu right">
+            <button data-act="export-ipynb">Export .ipynb</button>
+            <button data-act="export-py">Export Python .py (# %% cells)</button>
+            <button data-act="clone">Clone notebook</button>
+            <hr>
+            <button data-act="toggle-lines">Toggle line numbers</button>
+            <button data-act="collapse-all">Collapse all outputs</button>
+            <button data-act="expand-all">Expand all outputs</button>
+            <hr>
+            <button data-act="delete" class="danger">Move notebook to trash</button>
+          </div>
+        </div>
+      </div>
+    </header>
+    <div id="banner" hidden></div>
+    <section id="explorer" hidden></section>
+    <section id="gitView" hidden></section>
+    <section id="fileView" hidden></section>
+    <div id="scroller">
+      <div class="end-add">
+        <button class="btn ghost sm" data-add="code">＋ Code</button>
+        <button class="btn ghost sm" data-add="sql">＋ SQL</button>
+        <button class="btn ghost sm" data-add="md">＋ Text</button>
+      </div>
+      <div class="bottom-space"></div>
+    </div>
+  </main>
+</div>
+
+<div id="modal" hidden><div class="modal-box"><div class="modal-head"><h3 id="modalTitle"></h3><button class="btn ghost icon" id="modalClose">✕</button></div><div id="modalBody"></div></div></div>
+<div id="toast" hidden></div>
+<div class="theme-menu" id="themeMenu" hidden><div class="menu">
+  <button data-theme="dark"><span class="swatch" style="background:linear-gradient(135deg,#0e1720 55%,#55e6a5 55%)"></span>Forge Dark</button>
+  <button data-theme="light"><span class="swatch" style="background:linear-gradient(135deg,#ffffff 55%,#16b877 55%)"></span>Forge Light</button>
+  <hr><button data-theme="system"><span class="swatch" style="background:linear-gradient(90deg,#0e1720 50%,#ffffff 50%)"></span>Match system</button>
+</div></div>
+
+<script src="/static/vendor/codemirror/codemirror.js"></script>
+<script src="/static/vendor/codemirror/mode/python.js"></script>
+<script src="/static/vendor/codemirror/mode/sql.js"></script>
+<script src="/static/vendor/codemirror/mode/markdown.js"></script>
+<script src="/static/vendor/codemirror/addon/matchbrackets.js"></script>
+<script src="/static/vendor/codemirror/addon/closebrackets.js"></script>
+<script src="/static/vendor/codemirror/addon/comment.js"></script>
+<script src="/static/vendor/codemirror/addon/show-hint.js"></script>
+<script src="/static/vendor/codemirror/addon/sql-hint.js"></script>
+<script src="/static/vendor/codemirror/addon/anyword-hint.js"></script>
+<script src="/static/vendor/codemirror/addon/active-line.js"></script>
+<script src="/static/vendor/marked.min.js"></script>
+<script src="/static/vendor/purify.min.js"></script>
+<script src="/static/notebook.js"></script>
+<script src="/static/ai.js"></script>
+<script src="/static/git.js"></script>
+</body>
+</html>

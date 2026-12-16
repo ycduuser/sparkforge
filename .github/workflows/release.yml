@@ -1,0 +1,29 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build download ZIP
+        run: |
+          name="SparkForge-${GITHUB_REF_NAME}"
+          git archive --format=zip --prefix=sparkforge/ -o "${name}.zip" HEAD
+          echo "ZIP=${name}.zip" >> "$GITHUB_ENV"
+      - name: Release notes from CHANGELOG
+        run: |
+          ver="${GITHUB_REF_NAME#v}"
+          awk -v v="$ver" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## \[/ {f=0} f' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "See CHANGELOG.md" > notes.md
+          printf '\n---\nSparkForge is an initiative by **[CloudAndDataUniverse](https://www.cloudanddatauniverse.com)**. Get started: [installation guide](https://github.com/%s/blob/%s/docs/installation.md)\n' "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME" >> notes.md
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ env.ZIP }}
+          body_path: notes.md

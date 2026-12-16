@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# SparkForge runtime state (created when you run it)
+logs/
+tmp/
+spark-warehouse/
+metastore_db/
+derby.log
+lib/delta/
+cluster_config.json
+ai_config.json
+notebooks/.trash/
+
+# Your own notebooks and data stay local; only the samples are tracked
+notebooks/*
+!notebooks/Getting Started.ipynb
+data/*
+!data/enrollments.csv
+# Git repos you clone or create inside SparkForge (each has its own history)
+repos/
+
+# Editors / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db

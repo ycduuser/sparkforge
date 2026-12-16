@@ -1,0 +1,9 @@
+<?xml version="1.0"?>
+<!-- Loaded only when SparkForge's Windows file-system fix is active (no winutils.exe).
+     Hadoop would otherwise run "winutils groups" to look up the user's groups. -->
+<configuration>
+  <property>
+    <name>hadoop.security.group.mapping</name>
+    <value>org.apache.hadoop.security.NullGroupsMapping</value>
+  </property>
+</configuration>
